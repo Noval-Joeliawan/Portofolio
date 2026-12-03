@@ -210,6 +210,14 @@ export default function MusicPlayer() {
   const wheelLockRef = useRef(0);
   const barRef = useRef(null);
   const isDraggingRef = useRef(false);
+  const lastStorageSaveRef = useRef(0);
+  const latestStateRef = useRef({
+    playing: true,
+    muted: false,
+    idx: 0,
+    t: 0,
+    open: false,
+  });
 
   const n = PLAYLIST.length;
   const wrap = (i) => (i + n) % n;
@@ -316,21 +324,46 @@ export default function MusicPlayer() {
     };
   }, []);
 
-  // Save state to localStorage
+  // Save state to localStorage (throttled for currentTime ticks to avoid mobile main-thread I/O)
   useEffect(() => {
+    latestStateRef.current = {
+      playing: isPlaying,
+      muted: isMuted,
+      idx: trackIndex,
+      t: +(currentTime || 0).toFixed(2),
+      open: isOpen,
+    };
+    const now = performance.now();
+    if (now - lastStorageSaveRef.current < 2000) return;
+    lastStorageSaveRef.current = now;
     try {
-      localStorage.setItem(
-        KEY,
-        JSON.stringify({
-          playing: isPlaying,
-          muted: isMuted,
-          idx: trackIndex,
-          t: +(currentTime || 0).toFixed(2),
-          open: isOpen,
-        })
-      );
+      localStorage.setItem(KEY, JSON.stringify(latestStateRef.current));
     } catch {}
-  }, [isPlaying, isMuted, trackIndex, currentTime, isOpen]);
+  }, [currentTime]);
+
+  useEffect(() => {
+    latestStateRef.current = {
+      playing: isPlaying,
+      muted: isMuted,
+      idx: trackIndex,
+      t: +(currentTime || 0).toFixed(2),
+      open: isOpen,
+    };
+    lastStorageSaveRef.current = performance.now();
+    try {
+      localStorage.setItem(KEY, JSON.stringify(latestStateRef.current));
+    } catch {}
+  }, [isPlaying, isMuted, trackIndex, isOpen]);
+
+  useEffect(() => {
+    const flushState = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(latestStateRef.current));
+      } catch {}
+    };
+    window.addEventListener("pagehide", flushState);
+    return () => window.removeEventListener("pagehide", flushState);
+  }, []);
 
   // Handle Mute toggle
   const toggleMute = () => {
@@ -589,10 +622,24 @@ export default function MusicPlayer() {
                 aria-valuenow={Math.round(progressRatio * 100)}
                 onPointerDown={(e) => {
                   isDraggingRef.current = true;
+                  try {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  } catch {}
                   handleSeek(e);
                 }}
                 onPointerMove={(e) => isDraggingRef.current && handleSeek(e)}
-                onPointerUp={() => (isDraggingRef.current = false)}
+                onPointerUp={(e) => {
+                  isDraggingRef.current = false;
+                  try {
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                  } catch {}
+                }}
+                onPointerCancel={() => {
+                  isDraggingRef.current = false;
+                }}
+                onLostPointerCapture={() => {
+                  isDraggingRef.current = false;
+                }}
                 onKeyDown={(e) => {
                   if (e.key === "ArrowRight" && mediaRef.current) {
                     mediaRef.current.currentTime += 5;

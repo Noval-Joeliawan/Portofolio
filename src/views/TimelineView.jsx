@@ -1,38 +1,23 @@
 import React from "react";
 import RansomText from "../components/RansomText";
+import SubpageHeader from "../components/SubpageHeader";
 import { TIMELINE_EVENTS } from "../data/portfolioData";
 import { useSound } from "../context/SoundContext";
 
 export default function TimelineView({ navigateTo }) {
   const { playHover } = useSound();
+  const handleMouseEnter = (e) => {
+    if (e.pointerType === "mouse") playHover();
+  };
 
   return (
     <div className="subpage-view-container">
-      {/* Top Action Bar */}
-      <header className="p5-subpage-header">
-        <div className="subpage-header-container">
-          <div className="header-left">
-            <div className="tag tag-brand">PORTFOLIO <span>//</span> NOVAL</div>
-            <button
-              type="button"
-              className="p5-back-button"
-              title="Kembali ke Menu Utama [ESC]"
-              onClick={() => navigateTo("home")}
-              onMouseEnter={playHover}
-            >
-              <span className="back-arrow" aria-hidden="true"><i></i></span>
-              <span className="back-label">BACK TO MENU</span>
-              <kbd className="esc-badge">[ESC] BACK</kbd>
-            </button>
-          </div>
-          <div className="tag tag-role">NOVAL <span>·</span> WEB DEVELOPER</div>
-        </div>
-      </header>
+      <SubpageHeader navigateTo={navigateTo} activeView="timeline" />
 
       {/* Main Content Container */}
       <main className="subpage-content-wrap">
         <div className="section-container">
-          <div className="section-header" data-aos="fade-right">
+          <div className="section-header" data-aos="fade-up">
             <div className="section-tag-badge">CHRONOLOGY #05</div>
             <h1 className="section-title">
               <RansomText text="TIMELINE" className="ransom-target" seed={54} />
@@ -46,7 +31,7 @@ export default function TimelineView({ navigateTo }) {
                 key={event.title}
                 className="timeline-item"
                 data-aos="fade-up"
-                onMouseEnter={playHover}
+                onPointerEnter={handleMouseEnter}
               >
                 <div className="timeline-dot"></div>
                 <div className="timeline-content">

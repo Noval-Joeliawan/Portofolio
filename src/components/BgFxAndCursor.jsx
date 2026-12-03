@@ -7,24 +7,51 @@ export default function BgFxAndCursor() {
   useEffect(() => {
     const root = document.documentElement;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
 
-    /* Parallax mouse values for 3D background */
+    const cur = cursorRef.current;
+    const cv = canvasRef.current;
+    const g = cv ? cv.getContext("2d") : null;
+
+    /* Parallax mouse values for 3D background (desktop fine-pointer only) */
     let tx = 0, ty = 0, cx = 0, cy = 0, rafParallax = 0;
 
+    /* Custom Cursor + Star Particles */
+    let dpr = 1;
+    let rafFrame = 0;
+    let mx = -100, my = -100, px = -100, py = -100, lx = null, ly = null;
+    let seen = false, hot = false, loopOn = false;
+    let resizeRaf = 0;
+    let activeDesktopFx = false;
+    const stars = [];
+
+    const HOT =
+      "a, button, [role='button'], label, select, summary, .menu-item, .p5-menu-li, .project-card, .cert-card, .p5-btn, .p5-tab-btn, .pm-card, .skill-card, .gallery-item";
+    const COLORS = ["#0b090a", "#ffffff", "#ef233c", "#d90429"];
+
     function loopParallax() {
+      if (document.hidden || !activeDesktopFx || calm.matches) {
+        rafParallax = 0;
+        return;
+      }
       cx += (tx - cx) * 0.07;
       cy += (ty - cy) * 0.07;
       root.style.setProperty("--mx", cx.toFixed(4));
       root.style.setProperty("--my", cy.toFixed(4));
-      rafParallax = Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001 ? requestAnimationFrame(loopParallax) : 0;
+      rafParallax =
+        Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001
+          ? requestAnimationFrame(loopParallax)
+          : 0;
     }
 
     function kickParallax() {
-      if (!rafParallax) rafParallax = requestAnimationFrame(loopParallax);
+      if (!rafParallax && activeDesktopFx && !calm.matches && !document.hidden) {
+        rafParallax = requestAnimationFrame(loopParallax);
+      }
     }
 
     function onMouseMoveParallax(e) {
-      if (calm.matches) return;
+      if (!activeDesktopFx || calm.matches) return;
       tx = (e.clientX / window.innerWidth) * 2 - 1;
       ty = (e.clientY / window.innerHeight) * 2 - 1;
       kickParallax();
@@ -36,31 +63,25 @@ export default function BgFxAndCursor() {
       kickParallax();
     }
 
-    window.addEventListener("mousemove", onMouseMoveParallax, { passive: true });
-    document.addEventListener("mouseleave", onMouseLeaveParallax);
-
-    /* Custom Cursor + Star Particles */
-    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    let cur = cursorRef.current;
-    let cv = canvasRef.current;
-    let g = cv ? cv.getContext("2d") : null;
-    let dpr = 1;
-
     function fitCanvas() {
       if (!cv) return;
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!activeDesktopFx) {
+        cv.width = 0;
+        cv.height = 0;
+        return;
+      }
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       cv.width = Math.round(window.innerWidth * dpr);
       cv.height = Math.round(window.innerHeight * dpr);
     }
 
-    let rafFrame = 0;
-    let mx = -100, my = -100, px = -100, py = -100, lx = null, ly = null;
-    let seen = false, hot = false, loopOn = false;
-    const stars = [];
-
-    const HOT =
-      "a, button, [role='button'], label, select, summary, .menu-item, .p5-menu-li, .project-card, .cert-card, .p5-btn, .p5-tab-btn, .pm-card, .skill-card, .gallery-item";
-    const COLORS = ["#0b090a", "#ffffff", "#ef233c", "#d90429"];
+    function onResize() {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        fitCanvas();
+      });
+    }
 
     function spawnStar(x, y, burst) {
       const col = COLORS[(Math.random() * COLORS.length) | 0];
@@ -79,7 +100,7 @@ export default function BgFxAndCursor() {
         max: burst ? 38 + Math.random() * 20 : 26 + Math.random() * 14,
         col,
       });
-      if (stars.length > 160) stars.splice(0, stars.length - 160);
+      if (stars.length > 140) stars.splice(0, stars.length - 140);
     }
 
     function drawStar(s) {
@@ -108,12 +129,18 @@ export default function BgFxAndCursor() {
     }
 
     function frame() {
+      if (document.hidden || !activeDesktopFx) {
+        loopOn = false;
+        rafFrame = 0;
+        return;
+      }
+
       px += (mx - px) * 0.42;
       py += (my - py) * 0.42;
       if (cur) {
         cur.style.transform = `translate3d(${(px - 3).toFixed(1)}px,${(py - 2).toFixed(1)}px,0)`;
       }
-      if (g && cv) {
+      if (g && cv && cv.width > 0) {
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, window.innerWidth, window.innerHeight);
         for (let i = stars.length - 1; i >= 0; i--) {
@@ -133,11 +160,12 @@ export default function BgFxAndCursor() {
         rafFrame = requestAnimationFrame(frame);
       } else {
         loopOn = false;
+        rafFrame = 0;
       }
     }
 
     function kickLoop() {
-      if (!loopOn) {
+      if (!loopOn && activeDesktopFx && !document.hidden) {
         loopOn = true;
         rafFrame = requestAnimationFrame(frame);
       }
@@ -150,13 +178,14 @@ export default function BgFxAndCursor() {
     }
 
     function onMouseMoveCursor(e) {
+      if (!activeDesktopFx) return;
       mx = e.clientX;
       my = e.clientY;
       if (!seen) {
         seen = true;
         px = mx;
         py = my;
-        document.documentElement.classList.add("p5-has-cursor");
+        root.classList.add("p5-has-cursor");
         if (cur) cur.classList.add("is-on");
       }
       setHot(!!(e.target && e.target.closest && e.target.closest(HOT)));
@@ -171,7 +200,7 @@ export default function BgFxAndCursor() {
     }
 
     function onMouseDown(e) {
-      if (e.button !== 0) return;
+      if (!activeDesktopFx || e.button !== 0) return;
       if (cur) cur.classList.add("is-down");
       if (calm.matches) return;
       for (let i = 0; i < 12; i++) spawnStar(e.clientX, e.clientY, true);
@@ -187,12 +216,16 @@ export default function BgFxAndCursor() {
     }
 
     function onMouseEnter() {
-      if (seen && cur) cur.classList.add("is-on");
+      if (activeDesktopFx && seen && cur) cur.classList.add("is-on");
     }
 
-    if (fine.matches) {
+    function enableDesktopFx() {
+      if (activeDesktopFx) return;
+      activeDesktopFx = true;
       fitCanvas();
-      window.addEventListener("resize", fitCanvas);
+      window.addEventListener("resize", onResize, { passive: true });
+      window.addEventListener("mousemove", onMouseMoveParallax, { passive: true });
+      document.addEventListener("mouseleave", onMouseLeaveParallax);
       window.addEventListener("mousemove", onMouseMoveCursor, { passive: true });
       window.addEventListener("mousedown", onMouseDown, true);
       window.addEventListener("mouseup", onMouseUp, true);
@@ -200,19 +233,69 @@ export default function BgFxAndCursor() {
       document.addEventListener("mouseenter", onMouseEnter);
     }
 
-    return () => {
+    function disableDesktopFx() {
+      if (!activeDesktopFx) {
+        fitCanvas();
+        return;
+      }
+      activeDesktopFx = false;
       cancelAnimationFrame(rafParallax);
       cancelAnimationFrame(rafFrame);
+      cancelAnimationFrame(resizeRaf);
+      rafParallax = 0;
+      rafFrame = 0;
+      resizeRaf = 0;
+      loopOn = false;
+      seen = false;
+      stars.length = 0;
+      tx = 0;
+      ty = 0;
+      cx = 0;
+      cy = 0;
+      root.style.setProperty("--mx", "0");
+      root.style.setProperty("--my", "0");
+      root.classList.remove("p5-has-cursor");
+      if (cur) cur.classList.remove("is-on", "is-hot", "is-down");
+      fitCanvas();
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMoveParallax);
       document.removeEventListener("mouseleave", onMouseLeaveParallax);
-      if (fine.matches) {
-        window.removeEventListener("resize", fitCanvas);
-        window.removeEventListener("mousemove", onMouseMoveCursor);
-        window.removeEventListener("mousedown", onMouseDown, true);
-        window.removeEventListener("mouseup", onMouseUp, true);
-        document.removeEventListener("mouseleave", onMouseLeave);
-        document.removeEventListener("mouseenter", onMouseEnter);
+      window.removeEventListener("mousemove", onMouseMoveCursor);
+      window.removeEventListener("mousedown", onMouseDown, true);
+      window.removeEventListener("mouseup", onMouseUp, true);
+      document.removeEventListener("mouseleave", onMouseLeave);
+      document.removeEventListener("mouseenter", onMouseEnter);
+    }
+
+    function syncMode() {
+      if (fine.matches && !calm.matches) {
+        enableDesktopFx();
+      } else {
+        disableDesktopFx();
       }
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) {
+        cancelAnimationFrame(rafParallax);
+        cancelAnimationFrame(rafFrame);
+        rafParallax = 0;
+        rafFrame = 0;
+        loopOn = false;
+        stars.length = 0;
+      }
+    }
+
+    syncMode();
+    fine.addEventListener("change", syncMode);
+    calm.addEventListener("change", syncMode);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      disableDesktopFx();
+      fine.removeEventListener("change", syncMode);
+      calm.removeEventListener("change", syncMode);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 

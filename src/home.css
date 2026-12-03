@@ -27,6 +27,7 @@ body {
   height: 100%;
   background-color: #0b0b0d;
   color: var(--white);
+  overflow-x: clip;
 }
 
 .p5-app-root.is-home {
@@ -41,6 +42,12 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ---------- layout dua panel ---------- */
@@ -354,11 +361,23 @@ a {
   cursor: pointer;
   transform: skewX(-10deg);
 }
-.pager button:hover,
 .pager button:focus-visible {
   background: var(--white);
   color: var(--black);
   outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pager button:hover {
+    background: var(--white);
+    color: var(--black);
+    outline: none;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .pager button {
+    min-width: 48px;
+    min-height: 48px;
+  }
 }
 
 .stage .status {
@@ -425,42 +444,74 @@ a {
 /* ---------- tablet & HP ---------- */
 @media (max-width: 860px) {
   :root {
-    --menu-size: clamp(26px, 8vw, 40px);
-    --name-size: clamp(24px, 8vw, 40px);
+    --menu-size: clamp(20px, 6.8vw, 38px);
+    --name-size: clamp(22px, 7.6vw, 38px);
+    --cut: 0px;
   }
   html,
   body {
-    overflow-x: hidden;
-  }
-  body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: clip;
     overflow-y: auto;
+  }
+  .p5-app-root.is-home {
+    height: auto;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: visible;
   }
   .stage {
     flex-direction: column-reverse;
     height: auto;
     min-height: 100dvh;
-    overflow: visible;
+    overflow-x: clip;
+    overflow-y: visible;
   }
-  :root { --cut: 0px; }
   .left {
     flex: none;
     clip-path: none;
+    overflow: hidden;
   }
   .left-inner {
-    padding: 70px 20px 60px;
+    padding: 66px 18px 86px;
+  }
+  .desc {
+    max-width: 100%;
+    margin: 0 0 24px 0;
+    transform: skewX(-4deg);
+  }
+  .menu {
+    gap: 8px;
+  }
+  .menu-item a {
+    min-height: 48px;
+    min-width: 48px;
+    gap: 12px;
+    padding: 8px 14px 8px 6px;
+  }
+  .menu-item a::before {
+    inset: -2px -6px -2px -12px;
   }
   .stage .tag-top-left {
     position: absolute;
     top: 14px;
   }
-  .stage .hints span {
+  .stage .hints {
+    left: 16px;
+    bottom: 14px;
+    gap: 12px;
+  }
+  .stage .hints > span {
     display: none; /* hint keyboard disembunyikan; tombol SFX tetap tampil */
   }
   .right {
     flex: none;
     height: 62vw;
-    min-height: 300px;
+    min-height: 280px;
+    max-height: 400px;
     margin: 0;
+    perspective: none;
   }
   .right-edge {
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 7%));
@@ -473,6 +524,7 @@ a {
     translate: 50% 0;
     height: 80%;
     bottom: 7%;
+    filter: drop-shadow(2px 2px 0 var(--black)) contrast(1.04);
   }
   .stage .tag-school {
     bottom: 24px;
@@ -482,6 +534,34 @@ a {
   }
   .stage .status {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .stage .tag {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  .stage .tag-top-left {
+    padding-left: 16px;
+  }
+  .stage .tag-top-right,
+  .stage .tag-school {
+    padding-right: 16px;
+  }
+}
+
+@media (max-width: 860px), (hover: none), (pointer: coarse) {
+  .left-bg,
+  .halftone,
+  .shards {
+    transform: none !important;
+    will-change: auto;
+  }
+  .sfx-toggle {
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 10px 0 0;
   }
 }
 
@@ -579,9 +659,16 @@ html.p5-arriving::after {
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
   transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
-.sfx-toggle:hover .sfx-state,
 .sfx-toggle:focus-visible .sfx-state {
   transform: skewX(-10deg) translate(-2px, -2px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .sfx-toggle:hover .sfx-state {
+    transform: skewX(-10deg) translate(-2px, -2px);
+  }
+}
+.sfx-toggle:active .sfx-state {
+  transform: skewX(-10deg) scale(0.95);
 }
 .sfx-toggle:focus-visible {
   outline: 2px solid var(--white);

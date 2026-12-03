@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import AOS from "aos";
+import "aos/dist/aos.css";
 
 import { SoundProvider, useSound } from "./context/SoundContext";
 import BgFxCursor from "./components/BgFxCursor";
@@ -46,18 +47,24 @@ function MainApp() {
   const [galleryTab, setGalleryTab] = useState("semua");
   const [modalImage, setModalImage] = useState(null);
 
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   const overlayRef = useRef(null);
+  const progressBarRef = useRef(null);
   const isTransitioningRef = useRef(false);
 
-  // Initialize AOS once
+  // Initialize AOS once with mobile-tuned timings
   useEffect(() => {
+    const isMobileOrCoarse =
+      window.matchMedia("(max-width: 768px)").matches ||
+      window.matchMedia("(pointer: coarse)").matches;
     AOS.init({
-      duration: 750,
+      duration: isMobileOrCoarse ? 420 : 700,
+      offset: isMobileOrCoarse ? 24 : 80,
       once: true,
       easing: "ease-out-cubic",
+      throttleDelay: 99,
+      debounceDelay: 50,
     });
   }, []);
 
@@ -65,7 +72,7 @@ function MainApp() {
   useEffect(() => {
     const timer = setTimeout(() => {
       try {
-        AOS.refresh();
+        AOS.refreshHard();
       } catch (err) {
         console.warn("AOS refresh error:", err);
       }
@@ -73,18 +80,42 @@ function MainApp() {
     return () => clearTimeout(timer);
   }, [activeView]);
 
-  // Global scroll listener for progress bar and back-to-top button
+  // Global scroll listener using rAF + direct DOM transform (zero React re-render per scroll frame)
   useEffect(() => {
-    function onScroll() {
+    if (activeView === "home") {
+      setShowBackToTop(false);
+      return;
+    }
+
+    let rafId = 0;
+
+    function updateScrollUI() {
+      rafId = 0;
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      setScrollProgress(progress);
-      setShowBackToTop(scrollTop > 300);
+      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+
+      const shouldShow = scrollTop > 300;
+      setShowBackToTop((prev) => (prev === shouldShow ? prev : shouldShow));
     }
+
+    function onScroll() {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateScrollUI);
+      }
+    }
+
+    updateScrollUI();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [activeView]);
 
   // Circular Reveal Transition (Top-Right -> Bottom-Left)
   const navigateTo = useCallback(
@@ -116,7 +147,11 @@ function MainApp() {
           window.history.pushState({ view: target }, "", url);
         }
         setActiveView(target);
-        window.scrollTo(0, 0);
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        } catch {
+          window.scrollTo(0, 0);
+        }
         return;
       }
 
@@ -152,7 +187,11 @@ function MainApp() {
           window.history.pushState({ view: target }, "", url);
         }
         setActiveView(target);
-        window.scrollTo(0, 0);
+        try {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        } catch {
+          window.scrollTo(0, 0);
+        }
 
         // 4. Move origin to bottom-left corner (0% 100%) and shrink
         overlay.classList.remove("is-animating");
@@ -221,7 +260,7 @@ function MainApp() {
       {/* Scroll Progress & Back-to-Top button (subpages) */}
       {activeView !== "home" && (
         <>
-          <div className="scroll-progress" style={{ width: `${scrollProgress}%` }} />
+          <div ref={progressBarRef} className="scroll-progress" />
           <button
             type="button"
             className={`p5-back-to-top ${showBackToTop ? "visible" : ""}`}

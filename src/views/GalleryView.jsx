@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from "react";
+import AOS from "aos";
 import RansomText from "../components/RansomText";
+import SubpageHeader from "../components/SubpageHeader";
 import { PROJECTS, CERTIFICATES } from "../data/portfolioData";
 import { useSound } from "../context/SoundContext";
 
@@ -7,11 +9,25 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
   const { playHover, playConfirm } = useSound();
   const [activeTab, setActiveTab] = useState(initialTab || "semua");
 
+  const handleMouseEnter = (e) => {
+    if (e.pointerType === "mouse") playHover();
+  };
+
   useEffect(() => {
     if (initialTab) {
       setActiveTab(initialTab);
     }
   }, [initialTab]);
+
+  // Refresh AOS whenever filter tab changes so newly shown cards don't stay invisible
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        AOS.refreshHard();
+      } catch {}
+    }, 60);
+    return () => clearTimeout(t);
+  }, [activeTab]);
 
   const setTab = (cat) => {
     playConfirm();
@@ -26,26 +42,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
 
   return (
     <div className="subpage-view-container">
-      {/* Top Action Bar */}
-      <header className="p5-subpage-header">
-        <div className="subpage-header-container">
-          <div className="header-left">
-            <div className="tag tag-brand">PORTFOLIO <span>//</span> NOVAL</div>
-            <button
-              type="button"
-              className="p5-back-button"
-              title="Kembali ke Menu Utama [ESC]"
-              onClick={() => navigateTo("home")}
-              onMouseEnter={playHover}
-            >
-              <span className="back-arrow" aria-hidden="true"><i></i></span>
-              <span className="back-label">BACK TO MENU</span>
-              <kbd className="esc-badge">[ESC] BACK</kbd>
-            </button>
-          </div>
-          <div className="tag tag-role">NOVAL <span>·</span> WEB DEVELOPER</div>
-        </div>
-      </header>
+      <SubpageHeader navigateTo={navigateTo} activeView="gallery" />
 
       {/* Main Gallery Section */}
       <main className="subpage-content-wrap gallery-page">
@@ -57,7 +54,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
             <h1
               className="section-title gallery-main-title"
               data-aos="fade-up"
-              data-aos-duration="700"
+              data-aos-duration="500"
             >
               <RansomText text="GALLERY" className="ransom-target" seed={112} />
             </h1>
@@ -73,7 +70,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
                 type="button"
                 className={`p5-tab-btn ${activeTab === "semua" ? "active" : ""}`}
                 onClick={() => setTab("semua")}
-                onMouseEnter={playHover}
+                onPointerEnter={handleMouseEnter}
               >
                 <span className="tab-text">SEMUA ARSIP [ALL]</span>
               </button>
@@ -81,7 +78,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
                 type="button"
                 className={`p5-tab-btn ${activeTab === "sertifikat" ? "active" : ""}`}
                 onClick={() => setTab("sertifikat")}
-                onMouseEnter={playHover}
+                onPointerEnter={handleMouseEnter}
               >
                 <span className="tab-text">SERTIFIKAT [LOOT]</span>
               </button>
@@ -89,7 +86,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
                 type="button"
                 className={`p5-tab-btn ${activeTab === "proyek" ? "active" : ""}`}
                 onClick={() => setTab("proyek")}
-                onMouseEnter={playHover}
+                onPointerEnter={handleMouseEnter}
               >
                 <span className="tab-text">PROYEK [MISSIONS]</span>
               </button>
@@ -100,15 +97,13 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
           <div
             id="fullGalleryGrid"
             className="p5-cards-grid gallery-full-grid"
-            data-aos="zoom-in"
-            data-aos-duration="800"
           >
             {filteredItems.map((item) => (
               <div
                 key={item.id}
                 className={`${item.category === "sertifikat" ? "cert-card" : "project-card"} p5-box`}
-                data-aos="zoom-in"
-                onMouseEnter={playHover}
+                data-aos="fade-up"
+                onPointerEnter={handleMouseEnter}
               >
                 <div className="card-top-bar">
                   <span>{item.category === "sertifikat" ? "LOOT ARCHIVE" : "TARGET MISSION"}</span>
@@ -116,13 +111,14 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
                     {item.category === "sertifikat" ? "VERIFIED" : "CLEARED"}
                   </span>
                 </div>
-                <div
+                <button
+                  type="button"
                   className="card-img-wrap"
+                  aria-label={`Perbesar gambar ${item.title}`}
                   onClick={() => {
                     playConfirm();
                     onOpenModal(item.image);
                   }}
-                  style={{ cursor: "pointer" }}
                 >
                   <img
                     src={item.image}
@@ -130,7 +126,7 @@ export default function GalleryView({ navigateTo, initialTab = "semua", onOpenMo
                     loading="lazy"
                     decoding="async"
                   />
-                </div>
+                </button>
                 <div className="card-body">
                   <div className="card-title">{item.title}</div>
                   {item.description && <div className="card-desc">{item.description}</div>}

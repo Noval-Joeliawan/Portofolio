@@ -1,38 +1,23 @@
 import React from "react";
 import RansomText from "../components/RansomText";
+import SubpageHeader from "../components/SubpageHeader";
 import { PROJECTS } from "../data/portfolioData";
 import { useSound } from "../context/SoundContext";
 
 export default function ProjectsView({ navigateTo, onOpenModal }) {
   const { playHover, playConfirm } = useSound();
+  const handleMouseEnter = (e) => {
+    if (e.pointerType === "mouse") playHover();
+  };
 
   return (
     <div className="subpage-view-container">
-      {/* Top Action Bar */}
-      <header className="p5-subpage-header">
-        <div className="subpage-header-container">
-          <div className="header-left">
-            <div className="tag tag-brand">PORTFOLIO <span>//</span> NOVAL</div>
-            <button
-              type="button"
-              className="p5-back-button"
-              title="Kembali ke Menu Utama [ESC]"
-              onClick={() => navigateTo("home")}
-              onMouseEnter={playHover}
-            >
-              <span className="back-arrow" aria-hidden="true"><i></i></span>
-              <span className="back-label">BACK TO MENU</span>
-              <kbd className="esc-badge">[ESC] BACK</kbd>
-            </button>
-          </div>
-          <div className="tag tag-role">NOVAL <span>·</span> WEB DEVELOPER</div>
-        </div>
-      </header>
+      <SubpageHeader navigateTo={navigateTo} activeView="projects" />
 
       {/* Main Content Container */}
       <main className="subpage-content-wrap">
         <div className="section-container">
-          <div className="section-header" data-aos="fade-right">
+          <div className="section-header" data-aos="fade-up">
             <div className="section-tag-badge">MISSION LOG #03</div>
             <h1 className="section-title">
               <RansomText text="PROJECTS" className="ransom-target" seed={77} />
@@ -48,20 +33,21 @@ export default function ProjectsView({ navigateTo, onOpenModal }) {
               <div
                 key={item.id}
                 className="project-card p5-box"
-                data-aos="zoom-in"
-                onMouseEnter={playHover}
+                data-aos="fade-up"
+                onPointerEnter={handleMouseEnter}
               >
                 <div className="card-top-bar">
                   <span>TARGET MISSION</span>
                   <span className="card-stamp-mini">CLEARED</span>
                 </div>
-                <div
+                <button
+                  type="button"
                   className="card-img-wrap"
+                  aria-label={`Perbesar gambar ${item.title}`}
                   onClick={() => {
                     playConfirm();
                     onOpenModal(item.image);
                   }}
-                  style={{ cursor: "pointer" }}
                 >
                   <img
                     src={item.image}
@@ -69,7 +55,7 @@ export default function ProjectsView({ navigateTo, onOpenModal }) {
                     loading="lazy"
                     decoding="async"
                   />
-                </div>
+                </button>
                 <div className="card-body">
                   <div className="card-title">{item.title}</div>
                   {item.description && <div className="card-desc">{item.description}</div>}
@@ -115,7 +101,7 @@ export default function ProjectsView({ navigateTo, onOpenModal }) {
               type="button"
               className="p5-btn p5-btn-large"
               onClick={() => navigateTo("gallery", "proyek")}
-              onMouseEnter={playHover}
+              onPointerEnter={handleMouseEnter}
             >
               <span className="p5-btn-text">BUKA SEMUA PROYEK DI GALERI ➔</span>
             </button>

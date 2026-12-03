@@ -1,10 +1,14 @@
 import React from "react";
 import RansomText from "../components/RansomText";
+import SubpageHeader from "../components/SubpageHeader";
 import { SKILLS_LIST, SKILL_METERS, SKILL_RADAR } from "../data/portfolioData";
 import { useSound } from "../context/SoundContext";
 
 export default function SkillsView({ navigateTo }) {
   const { playHover } = useSound();
+  const handleMouseEnter = (e) => {
+    if (e.pointerType === "mouse") playHover();
+  };
 
   // Pentagon radar calculation parameters
   const W = 520, H = 470, cx = 260, cy = 236, R = 122;
@@ -18,39 +22,20 @@ export default function SkillsView({ navigateTo }) {
   const anchors = [
     "translate(-50%,-100%)",
     "translate(-62%,-128%)",
-    "translate(0,0)",
-    "translate(-100%,0)",
+    "translate(-18%,0)",
+    "translate(-82%,0)",
     "translate(-38%,-128%)",
   ];
   const labelStyles = ["is-white", "is-black", "is-red", "is-white", "is-black"];
 
   return (
     <div className="subpage-view-container">
-      {/* Top Action Bar */}
-      <header className="p5-subpage-header">
-        <div className="subpage-header-container">
-          <div className="header-left">
-            <div className="tag tag-brand">PORTFOLIO <span>//</span> NOVAL</div>
-            <button
-              type="button"
-              className="p5-back-button"
-              title="Kembali ke Menu Utama [ESC]"
-              onClick={() => navigateTo("home")}
-              onMouseEnter={playHover}
-            >
-              <span className="back-arrow" aria-hidden="true"><i></i></span>
-              <span className="back-label">BACK TO MENU</span>
-              <kbd className="esc-badge">[ESC] BACK</kbd>
-            </button>
-          </div>
-          <div className="tag tag-role">NOVAL <span>·</span> WEB DEVELOPER</div>
-        </div>
-      </header>
+      <SubpageHeader navigateTo={navigateTo} activeView="skills" />
 
       {/* Main Content Container */}
       <main className="subpage-content-wrap">
         <div className="section-container">
-          <div className="section-header" data-aos="fade-right">
+          <div className="section-header" data-aos="fade-up">
             <div className="section-tag-badge">ABILITIES #02</div>
             <h1 className="section-title">
               <RansomText text="SKILLS" className="ransom-target" seed={65} />
@@ -65,7 +50,7 @@ export default function SkillsView({ navigateTo }) {
                 className="skill-card p5-box"
                 data-aos="fade"
                 data-aos-delay={skill.delay}
-                onMouseEnter={playHover}
+                onPointerEnter={handleMouseEnter}
               >
                 <div className="skill-icon-wrap">
                   <img src={skill.icon} alt={skill.name} loading="lazy" decoding="async" />

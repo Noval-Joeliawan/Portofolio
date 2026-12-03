@@ -6,14 +6,22 @@ export default function ImageModal({ isOpen, onClose, imageSrc, title = "Preview
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     function handleKeyDown(e) {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
         playBack();
         onClose();
       }
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown, true);
+    };
   }, [isOpen, onClose, playBack]);
 
   if (!isOpen || !imageSrc) return null;

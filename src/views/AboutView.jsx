@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
 import RansomText from "../components/RansomText";
+import SubpageHeader from "../components/SubpageHeader";
 import { JRPG_DIALOGUES } from "../data/portfolioData";
 import { useSound } from "../context/SoundContext";
 
 export default function AboutView({ navigateTo }) {
   const { playHover, playBlip, playConfirm } = useSound();
+  const handleMouseEnter = (e) => {
+    if (e.pointerType === "mouse") playHover();
+  };
   const [lineIndex, setLineIndex] = useState(0);
   const [charPos, setCharPos] = useState(0);
   const [isTyping, setIsTyping] = useState(true);
@@ -59,31 +63,12 @@ export default function AboutView({ navigateTo }) {
 
   return (
     <div className="subpage-view-container">
-      {/* Top Action Bar */}
-      <header className="p5-subpage-header">
-        <div className="subpage-header-container">
-          <div className="header-left">
-            <div className="tag tag-brand">PORTFOLIO <span>//</span> NOVAL</div>
-            <button
-              type="button"
-              className="p5-back-button"
-              title="Kembali ke Menu Utama [ESC]"
-              onClick={() => navigateTo("home")}
-              onMouseEnter={playHover}
-            >
-              <span className="back-arrow" aria-hidden="true"><i></i></span>
-              <span className="back-label">BACK TO MENU</span>
-              <kbd className="esc-badge">[ESC] BACK</kbd>
-            </button>
-          </div>
-          <div className="tag tag-role">NOVAL <span>·</span> WEB DEVELOPER</div>
-        </div>
-      </header>
+      <SubpageHeader navigateTo={navigateTo} activeView="about" />
 
       {/* Main Content Container */}
       <main className="subpage-content-wrap">
         <div className="section-container">
-          <div className="section-header" data-aos="fade-right">
+          <div className="section-header" data-aos="fade-up">
             <div className="section-tag-badge">PROFILE FILE #01</div>
             <h1 className="section-title">
               <RansomText text="ABOUT" className="ransom-target" seed={88} />
@@ -126,7 +111,7 @@ export default function AboutView({ navigateTo }) {
                     e.stopPropagation();
                     advanceDialogue();
                   }}
-                  onMouseEnter={playHover}
+                  onPointerEnter={handleMouseEnter}
                 >
                   {!isTyping && lineIndex === JRPG_DIALOGUES.length - 1 ? "REPLAY ↺" : "NEXT ▶"}
                 </button>
@@ -147,8 +132,8 @@ export default function AboutView({ navigateTo }) {
               </p>
             </div>
 
-            <div className="about-highlights-col" data-aos="fade-left">
-              <div className="highlight-item p5-box" onMouseEnter={playHover}>
+            <div className="about-highlights-col" data-aos="fade-up">
+              <div className="highlight-item p5-box" onPointerEnter={handleMouseEnter}>
                 <div className="highlight-icon">🎓</div>
                 <div className="highlight-info">
                   <span className="highlight-label">INSTITUSI</span>
@@ -156,7 +141,7 @@ export default function AboutView({ navigateTo }) {
                 </div>
               </div>
 
-              <div className="highlight-item p5-box" onMouseEnter={playHover}>
+              <div className="highlight-item p5-box" onPointerEnter={handleMouseEnter}>
                 <div className="highlight-icon">💻</div>
                 <div className="highlight-info">
                   <span className="highlight-label">CORE STACK</span>
@@ -164,7 +149,7 @@ export default function AboutView({ navigateTo }) {
                 </div>
               </div>
 
-              <div className="highlight-item p5-box" onMouseEnter={playHover}>
+              <div className="highlight-item p5-box" onPointerEnter={handleMouseEnter}>
                 <div className="highlight-icon">🎯</div>
                 <div className="highlight-info">
                   <span className="highlight-label">MAIN FOCUS</span>

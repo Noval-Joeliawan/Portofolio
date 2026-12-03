@@ -89,12 +89,15 @@ export default function HomeView({ navigateTo }) {
                 <li
                   key={item.view}
                   className={`menu-item ${idx === activeIndex ? "is-active" : ""}`}
-                  onMouseEnter={() => select(idx)}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType === "mouse") select(idx);
+                  }}
                 >
                   <a
                     href={`#${item.view}`}
                     onClick={(e) => {
                       e.preventDefault();
+                      setActiveIndex(idx);
                       playConfirm();
                       navigateTo(item.view);
                     }}
