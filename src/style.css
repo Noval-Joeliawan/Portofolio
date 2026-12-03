@@ -1709,22 +1709,82 @@ body.subpage-body::after {
     transform: skewX(-3deg) !important;
   }
 
-  /* kartu */
+  /* kartu (2 kolom di mobile untuk Projects, Certificates, & Gallery) */
   .p5-cards-grid {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    padding: 6px 8px 12px 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 12px;
+    padding: 6px 6px 12px 4px;
   }
   .p5-cards-grid > * {
     min-width: 0;
   }
   .cert-card,
   .project-card {
+    border-width: 3px;
     transform: skewX(-2deg) !important;
-    box-shadow: 0 0 0 3px var(--black), 6px 6px 0 3px var(--black);
+    box-shadow: 0 0 0 2px var(--black), 4px 4px 0 2px var(--black);
+  }
+  .card-top-bar {
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .card-top-bar > span:first-child {
+    padding: 3px 6px 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card-stamp-mini {
+    padding: 2px 6px 1px;
+    flex-shrink: 0;
+  }
+  .card-img-wrap {
+    border-bottom-width: 3px;
+  }
+  .card-img-wrap::after {
+    width: 26px;
+    height: 26px;
+  }
+  .card-body {
+    padding: 10px 10px 12px;
+    gap: 6px;
   }
   .card-title {
-    font-size: 21px;
+    font-size: 16px;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+  .card-title::after {
+    width: 34px;
+    height: 3px;
+    margin-top: 5px;
+  }
+  .card-desc {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .card-tags {
+    gap: 5px;
+    padding-top: 4px;
+  }
+  .card-tag {
+    padding: 2px 6px 1px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .card-actions {
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 8px;
+  }
+  .p5-action {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    font-size: 15px;
   }
   .section-action-center {
     margin-top: 40px;
@@ -1750,11 +1810,6 @@ body.subpage-body::after {
   }
   .gallery-tabs-wrap {
     margin-bottom: 30px;
-  }
-  .p5-action {
-    min-height: 48px;
-    min-width: 48px;
-    padding: 10px 14px;
   }
 
   /* skills */

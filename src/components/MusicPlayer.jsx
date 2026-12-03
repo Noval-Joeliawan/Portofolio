@@ -442,6 +442,24 @@ export default function MusicPlayer() {
     setIsBuffering(false);
   }, []);
 
+  // Close music menu when clicking/tapping anywhere outside the music cards & controls
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleOutsidePointerDown(e) {
+      const target = e.target;
+      if (
+        !target ||
+        !target.closest ||
+        !target.closest(".pm-card, .pm-count, .pm-audio, .pm-close, .pm-nav-btn, .p5-music-launcher")
+      ) {
+        playBack();
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("pointerdown", handleOutsidePointerDown);
+    return () => document.removeEventListener("pointerdown", handleOutsidePointerDown);
+  }, [isOpen, playBack]);
+
   // Change track with 120ms debounce
   const changeTrack = useCallback(
     (dir, auto = false) => {

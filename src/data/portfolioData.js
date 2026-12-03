@@ -42,6 +42,13 @@ export const PROJECTS = [
 
 export const CERTIFICATES = [
   {
+    id: "seed-12",
+    category: "sertifikat",
+    title: "Sertifikat FITCOM 4.0",
+    description: "Juara 2 Web Programming FITCOM 4.0",
+    image: `${BASE}/sertifikat/Sertifikat Fitcom.jpg`,
+  },
+  {
     id: "seed-1",
     category: "sertifikat",
     title: "Sertifikat Fiksi",
