@@ -1,0 +1,32 @@
+.topbar, .bottombar nav, .popup { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 45%, rgba(255,255,255,.09)), rgba(12,12,12,.42); border: 1px solid rgba(255,255,255,.24); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); box-shadow: inset 0 1px 1px rgba(255,255,255,.45), inset 0 -8px 18px rgba(15,15,15,.28), 0 14px 38px rgba(3,3,3,.4), 0 0 24px rgba(94,94,94,.22); color: #fff; }
+.topbar { position: fixed; z-index: 20; top: 24px; left: 0; right: 0; margin: auto; width: min(700px, calc(100% - 32px)); min-width: max-content; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .8rem .8rem .8rem 1.6rem; border-radius: 99px; cursor: grab; user-select: none; touch-action: pan-y; transform: translateX(clamp(calc(-50vw + 50% + 12px), var(--x), calc(50vw - 50% - 12px))); transition: transform .2s; }
+.topbar::before, .bottombar nav::before { content: ''; position: absolute; top: 1px; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, #fff, transparent); opacity: .7; pointer-events: none; }
+.topbar.dragging { cursor: grabbing; transition: none; }
+.topbar .logo { font-weight: 700; white-space: nowrap; }
+.topbar nav, .bottombar nav { position: relative; display: flex; }
+.topbar nav { gap: .25rem; }
+.topbar nav a { position: relative; padding: .55rem .75rem; font-size: .88em; border-radius: 99px; transition: opacity .25s; }
+.label { display: inline-block; transition: transform .45s cubic-bezier(.34,1.35,.55,1); }
+.hovering a .label { transform: scale(.95); }
+.hovering a:not(.hovered) { opacity: .68; }
+.hovering a.hovered .label { transform: scale(1.12); text-shadow: 0 0 12px rgba(221,221,221,.8); }
+.topbar nav a.active { font-weight: 600; }
+.topbar nav a.active::after { content: ''; position: absolute; left: 38%; right: 38%; bottom: 3px; height: 2px; border-radius: 2px; background: #cacaca; }
+.indicator { position: absolute; top: 0; bottom: 0; left: 0; pointer-events: none; transition: transform .45s cubic-bezier(.3,1.3,.5,1), width .35s ease; }
+.indicator::before { content: ''; position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(94,94,94,.38)); box-shadow: inset 0 1px 1px rgba(255,255,255,.6), inset 0 0 14px rgba(209,209,209,.35), 0 5px 14px rgba(6,6,6,.35); transition: transform .35s; }
+.hovering .indicator::before { transform: scale(1.06, 1.1); }
+.topbar :focus-visible, .bottombar :focus-visible { outline-color: #fff; outline-offset: -2px; }
+
+.bottombar { display: none; position: fixed; z-index: 20; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); margin: auto; width: min(360px, calc(100% - 32px)); }
+.bottombar nav { justify-content: space-between; align-items: center; height: 64px; padding: 0 8px; border-radius: 99px; }
+.bottombar nav a, .bottombar nav button { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 99px; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bottombar .indicator { top: 7px; bottom: 7px; }
+.popup { position: absolute; right: 0; bottom: calc(100% + 10px); display: grid; gap: 4px; min-width: 190px; padding: 8px; border-radius: 22px; background-color: rgba(12,12,12,.88); opacity: 0; visibility: hidden; transform: translateY(10px) scale(.96); transform-origin: bottom right; transition: opacity .22s, transform .22s, visibility .22s; }
+.popup.open { opacity: 1; visibility: visible; transform: none; }
+.popup a { display: flex; align-items: center; gap: .7rem; padding: .75rem .9rem; border-radius: 16px; }
+.popup a.active, .popup a:hover { background: rgba(94,94,94,.75); }
+@media (max-width: 767px) {
+  .topbar { display: none; }
+  .bottombar { display: block; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+}

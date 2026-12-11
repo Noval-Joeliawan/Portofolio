@@ -1,0 +1,11 @@
+.background { --px: 0; --py: 0; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(90% 70% at 85% 10%, #1a1a1a, transparent 70%), radial-gradient(80% 70% at 0% 100%, #141414, transparent 70%), #080808; }
+.background canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.drop { position: absolute; width: var(--size); aspect-ratio: 1; transform: translate3d(calc(var(--px) * var(--depth)), calc(var(--py) * var(--depth)), 0); }
+.drop i { position: absolute; inset: 0; border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.35), rgba(94,94,94,.16) 28%, rgba(71,71,71,.04) 65%, rgba(200,200,200,.2)); box-shadow: inset -18px -24px 50px rgba(71,71,71,.5), inset 8px 10px 24px rgba(255,255,255,.14), 0 30px 70px rgba(0,0,0,.25); animation: morph 18s ease-in-out infinite alternate; }
+.drop-1 { --size: 30vmax; --depth: -50px; top: -8vmax; right: -7vmax; }
+.drop-2 { --size: 18vmax; --depth: 80px; bottom: 4vh; left: -7vmax; }
+.drop-3 { --size: 7vmax; --depth: -110px; top: 62%; left: 80%; }
+.drop-2 i { animation-delay: -7s; }
+.drop-3 i { animation-delay: -12s; }
+@keyframes morph { to { border-radius: 60% 40% 38% 62% / 55% 62% 38% 45%; transform: translateY(-28px) rotate(35deg); } }
+@media (max-width: 767px) { .drop { opacity: .6; } .drop-3 { display: none; } }

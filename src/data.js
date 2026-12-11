@@ -1,0 +1,139 @@
+// GANTI isi file ini dengan data asli kamu.
+export const profile = {
+  name: "Noval Joeliawan",
+  photo: "/Assets/foto.jpeg", // contoh: '/foto.jpg'
+  cv: "https://drive.google.com/file/d/1miwJr1U7X8w7yzJWeMRRIBQUp_agwTFz/view?usp=sharing", // tempel link Google Drive CV di sini
+  github: "https://github.com/Noval-Joeliawan", // contoh: 'https://github.com/username'
+  linkedin: "https://www.linkedin.com/in/noval-joeliawan/", // contoh: 'https://linkedin.com/in/username'
+  email: "novaljoeliawan@gmail.com", // contoh: 'nama@email.com'
+};
+export const nav = [
+  "Home",
+  "About",
+  "Skills",
+  "Projects",
+  "Certificates",
+  "Contact",
+];
+export const skills = {
+  "Bahasa & database": ["HTML", "CSS", "JavaScript", "PHP", "C++", "MySQL"],
+  "Framework & library": ["Laravel", "React", "Bootstrap"],
+  "Tools & desain": [
+    "Git",
+    "GitHub",
+    "Visual Studio Code",
+    "XAMPP",
+    "Laragon",
+    "Figma",
+  ],
+  IoT: ["Blynk", "Wokwi"],
+};
+export const projects = [
+  {
+    title: "Bomskuy",
+    description: "Game Bomskuy dengan gameplay puzzle berbasis strategi.",
+    tech: ["HTML", "CSS"],
+    image: "/Projects/bomskuy.png",
+    demo: "",
+    source: "",
+  },
+  {
+    title: "Bill Splitter",
+    description:
+      "Aplikasi untuk menghitung dan membagi tagihan agar lebih mudah mengetahui jumlah pembayaran setiap orang.",
+    tech: [],
+    image: "/Projects/split.png",
+    demo: "",
+    source: "",
+  },
+  {
+    title: "Tetris",
+    description:
+      "Game puzzle klasik Tetris dengan mekanisme menyusun balok dan mendapatkan skor.",
+    tech: [],
+    image: "/Projects/Tetris.png",
+    demo: "",
+    source: "",
+  },
+];
+
+export const certificates = [
+  {
+    title: "Juara 2 Web Programming - FITCOM",
+    issuer: "FITCOM",
+    date: "2026",
+    image: "/Certificates/Sertifikat Fitcom.jpg",
+  },
+  {
+    title: "Juara 3 FIKSI",
+    issuer: "Cabang Dinas Pendidikan Wilayah Sidoarjo",
+    date: "2026",
+    image: "/Certificates/Sertifikat Fiksi.jpg",
+  },
+  {
+    title: "Game Edukasi Construct",
+    issuer: "GameLab",
+    date: "September 2026",
+    image: "/Certificates/Sertifikat Gamelab.jpg",
+  },
+  {
+    title: "Belajar Dasar Pemrograman Web",
+    issuer: "Dicoding Indonesia",
+    date: "30 November 2025",
+    image: "/Certificates/sertifikat dicoding 1.jpg",
+  },
+  {
+    title: "Belajar Dasar AI",
+    issuer: "Dicoding Indonesia",
+    date: "25 September 2025",
+    image: "/Certificates/sertifikat dicoding 2.jpg",
+  },
+  {
+    title: "Introduction to Financial Literacy",
+    issuer: "Dicoding Indonesia",
+    date: "08 Agustus 2026",
+    image: "/Certificates/sertifikat dicoding 3.jpg",
+  },
+  {
+    title: "Belajar Strategi Pengembangan Diri",
+    issuer: "Dicoding Indonesia",
+    date: "10 Agustus 2026",
+    image: "/Certificates/sertifikat dicoding 4.jpg",
+  },
+  {
+    title: "Belajar Dasar Pemrograman JavaScript",
+    issuer: "Dicoding Indonesia",
+    date: "08 Agustus 2026",
+    image: "/Certificates/sertifikat dicoding 5.jpg",
+  },
+  {
+    title: "Belajar Membuat Front-End Web untuk Pemula",
+    issuer: "Dicoding Indonesia",
+    date: "08 Agustus 2026",
+    image: "/Certificates/sertifikat dicoding 6.jpg",
+  },
+  {
+    title: "HTML",
+    issuer: "Mimo",
+    date: "",
+    image: "/Certificates/Sertifikat Mimo.jpg",
+  },
+  {
+    title: "Introduction to HTML",
+    issuer: "SoloLearn",
+    date: "",
+    image: "/Certificates/Sertifikat Sololearn 1.jpg",
+  },
+  {
+    title: "Introduction to CSS",
+    issuer: "SoloLearn",
+    date: "",
+    image: "/Certificates/Sertifikat Sololearn 2.jpg",
+  },
+  {
+    title: "Introduction to JavaScript",
+    issuer: "SoloLearn",
+    date: "",
+    image: "/Certificates/Sertifikat Sololearn 3.jpg",
+  },
+];
