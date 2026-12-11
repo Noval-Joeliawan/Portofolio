@@ -1,0 +1,29 @@
+/* Tombol Back-to-Top — gaya sama dengan tombol musik, cermin di pojok kanan bawah */
+.backtotop { position: fixed; z-index: 19; right: 20px; bottom: 20px; }
+
+.backtotop button {
+  display: flex; align-items: center; justify-content: center;
+  width: 50px; height: 50px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff; background: #fff; color: #0a0a0a;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 10px 26px rgba(0,0,0,.4);
+  cursor: pointer;
+  transition: transform .25s, box-shadow .25s, opacity .3s;
+  opacity: 0; transform: translateY(10px); pointer-events: none;
+}
+.backtotop.show button { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.backtotop button:hover { transform: translateY(-2px); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 12px 30px rgba(255,255,255,.22); }
+.backtotop.show button:hover { transform: translateY(-2px); }
+
+/* Sembunyikan total saat tidak terlihat agar tidak mengganggu fokus keyboard */
+.backtotop:not(.show) { visibility: hidden; }
+.backtotop.show { visibility: visible; }
+
+@media (max-width: 767px) {
+  /* Sejajar dengan tombol musik: kanan, di atas bottom nav (16px + 64px + 12px) */
+  .backtotop { right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .backtotop button { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
