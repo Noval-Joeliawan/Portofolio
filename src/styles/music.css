@@ -1,16 +1,45 @@
 .music { position: fixed; z-index: 19; left: 20px; bottom: 20px; }
-.music button { display: flex; align-items: center; justify-content: center; height: 50px; min-width: 50px; padding: 0 15px; border-radius: 99px; border: 1px solid #fff; background: #fff; color: #0a0a0a; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 10px 26px rgba(0,0,0,.4); cursor: pointer; transition: transform .25s, box-shadow .25s; }
+
+/* Tombol bulat tetap 50x50 — tidak melebar ke samping saat menyala */
+.music button {
+  display: flex; align-items: center; justify-content: center;
+  width: 50px; height: 50px; padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fff; background: #fff; color: #0a0a0a;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), 0 10px 26px rgba(0,0,0,.4);
+  cursor: pointer;
+  transition: transform .25s, box-shadow .25s;
+}
 .music button:hover { transform: translateY(-2px); box-shadow: inset 0 1px 1px rgba(255,255,255,.55), 0 12px 30px rgba(255,255,255,.22); }
-.note { position: relative; display: flex; }
-.note::after { content: ''; position: absolute; top: 50%; left: -3px; right: -3px; height: 2px; border-radius: 2px; background: #0a0a0a; transform: rotate(45deg) scaleX(1); transition: transform .25s; }
-.on .note::after { transform: rotate(45deg) scaleX(0); }
-.equalizer { display: flex; align-items: flex-end; gap: 3px; height: 16px; width: 0; margin-left: 0; opacity: 0; overflow: hidden; transition: width .3s, margin .3s, opacity .3s; }
-.on .equalizer { width: 15px; margin-left: 10px; opacity: 1; }
+
+/* Wadah ikon: ukuran tetap. note & equalizer menumpuk di titik yang sama,
+   saling memudar (cross-fade) — tidak menggeser lebar tombol. */
+.icon { position: relative; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; }
+.note, .equalizer { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; transition: opacity .25s ease; }
+
+/* Keadaan mati: ikon musik tampil (dengan coret diagonal) */
+.note { opacity: 1; }
+/* Keadaan menyala: equalizer tampil, ikon musik hilang */
+.equalizer { opacity: 0; }
+.on .note { opacity: 0; }
+.on .equalizer { opacity: 1; }
+
+/* Coret diagonal pada ikon musik (hanya terlihat saat mati, karena note memudar saat menyala) */
+.note::after {
+  content: ''; position: absolute; top: 50%; left: -5px; right: -5px;
+  height: 2px; border-radius: 2px; background: #0a0a0a;
+  transform: translateY(-50%) rotate(45deg); transform-origin: center;
+}
+
+/* Equalizer: tiga batang berdenyut di tengah, lebar tetap */
+.equalizer { gap: 3px; height: 16px; width: 18px; }
 .equalizer i { width: 3px; height: 100%; border-radius: 2px; background: #0a0a0a; transform-origin: bottom; transform: scaleY(.3); }
 .on .equalizer i { animation: beat .8s ease-in-out infinite alternate; }
 .on .equalizer i:nth-child(2) { animation-delay: -.5s; }
 .on .equalizer i:nth-child(3) { animation-delay: -.25s; }
 @keyframes beat { to { transform: scaleY(1); } }
+
 .music p { position: absolute; bottom: calc(100% + 8px); left: 0; width: max-content; max-width: min(260px, calc(100vw - 40px)); padding: .5rem .8rem; border-radius: 12px; background: #1a1a1a; color: #fff; font-size: .8rem; }
 .music p:empty { display: none; }
 
