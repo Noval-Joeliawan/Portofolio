@@ -72,7 +72,7 @@ textarea { resize: vertical; }
   .glass { background-color: rgba(18,18,18,.88); box-shadow: none; }
   .topbar, .bottombar nav, .popup { background-color: rgba(22,22,22,.95); box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 6px 16px rgba(0,0,0,.4); }
   .drop i { animation: none; box-shadow: none; }
-  .portrait::before { filter: none; background: radial-gradient(closest-side, rgba(255,255,255,.25), transparent); inset: -12%; }
+  .portrait::before { filter: none; background: radial-gradient(closest-side, rgba(255,255,255,.25), transparent); inset: -6%; }
 }
 
 /* HP: proyek dan sertifikat 2 kolom */
