@@ -3,7 +3,8 @@ import { Send } from "lucide-react";
 import Section from "../components/Section";
 import Button from "../components/Button";
 import Socials from "../components/Socials";
-import { profile } from "../data";
+import { useProfile } from "../hooks/useProfile";
+import { profile as staticProfile } from "../data";
 
 const fields = {
   name: ["Nama", 2],
@@ -17,6 +18,8 @@ const ready = Object.values(EMAILJS).every(Boolean);
 const empty = { name: "", email: "", subject: "", message: "" };
 
 export default function Contact() {
+  const { profile } = useProfile();
+  const p = profile ?? staticProfile;
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("");
@@ -37,12 +40,12 @@ export default function Contact() {
     if (first) return e.target.elements[first].focus();
     if (e.target.elements.website.value) return; // diisi bot, abaikan
     if (ready) return send();
-    if (!profile.email)
+    if (!p.email)
       return setStatus(
         "Pesan belum terkirim: alamat email tujuan belum diatur.",
       );
     const body = `${form.message}\n\n${form.name} (${form.email})`;
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:${p.email}?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(body)}`;
     setStatus(
       "Pesan belum terkirim. Selesaikan pengiriman di aplikasi email kamu.",
     );
@@ -73,7 +76,7 @@ export default function Contact() {
       );
     } catch {
       setStatus(
-        `Pesan gagal terkirim. Coba lagi nanti atau kirim langsung ke ${profile.email || "email saya"}.`,
+        `Pesan gagal terkirim. Coba lagi nanti atau kirim langsung ke ${p.email || "email saya"}.`,
       );
     } finally {
       setSending(false);

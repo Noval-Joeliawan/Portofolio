@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react'
-import { nav, profile } from '../data'
+import { nav } from '../data'
+import { profile as staticProfile } from '../data'
+import { useProfile } from '../hooks/useProfile'
 import useIndicator from './useIndicator'
 
 export default function DesktopNav({ active, onSelect }) {
+  const { profile } = useProfile()
+  const p = profile ?? staticProfile
   const [hover, setHover] = useState(null) // { id, pull }
   const [x, setX] = useState(0)
   const [dragging, setDragging] = useState(false)
@@ -43,7 +47,7 @@ export default function DesktopNav({ active, onSelect }) {
       onClickCapture={(e) => {
         if (drag.current.moved && e.detail) { e.preventDefault(); e.stopPropagation() }
       }}>
-      <a className="logo" href="#home" onClick={() => onSelect('home')}>{profile.name}</a>
+      <a className="logo" href="#home" onClick={() => onSelect('home')}>{p.name}</a>
       <nav ref={list} aria-label="Utama" className={hover ? 'hovering' : ''}>
         <span className="indicator" aria-hidden="true"
           style={{ width: box.width, transform: `translateX(${box.x + (hover?.pull ?? 0)}px)` }} />
