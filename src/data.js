@@ -17,7 +17,7 @@ export const nav = [
 ];
 export const skills = {
   "Bahasa & database": ["HTML", "CSS", "JavaScript", "PHP", "C++", "MySQL"],
-  "Framework & library": ["Laravel", "React", "Bootstrap"],
+  "Framework & library": ["Laravel", "Bootstrap"],
   "Tools & desain": [
     "Git",
     "GitHub",
