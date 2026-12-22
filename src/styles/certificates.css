@@ -1,0 +1,512 @@
+.cert-carousel {
+  --cert-w: clamp(320px, 36vw, 430px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+  outline: none;
+}
+
+.cert-carousel:focus-visible .cert-stage {
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 8px;
+  border-radius: 24px;
+}
+
+/* Stage dengan efek 3D perspective & soft horizontal fade tanpa kotak gelap */
+.cert-stage {
+  position: relative;
+  width: 100%;
+  padding: 1.25rem 0 1.5rem;
+  overflow: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cert-viewport {
+  position: relative;
+  width: 100%;
+  height: calc(var(--cert-w) / 1.42 + 28px);
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+}
+
+.cert-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.cert-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.cert-slide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cert-w);
+  aspect-ratio: 1.42 / 1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cert-viewport.is-dragging .cert-slide {
+  transition: none;
+}
+
+.cert-slide.is-active {
+  cursor: zoom-in;
+}
+
+.cert-slide.is-side {
+  cursor: pointer;
+}
+
+.cert-slide.is-hidden {
+  pointer-events: none;
+}
+
+.cert-slide:focus-visible {
+  outline: none;
+}
+
+.cert-slide:focus-visible .cert-frame {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.45),
+    0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+.cert-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(20, 20, 20, 0.86) 55%, rgba(8, 8, 8, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 22px 54px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.cert-slide.is-active .cert-frame {
+  border-color: rgba(255, 255, 255, 0.36);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 28px 68px rgba(0, 0, 0, 0.72),
+    0 0 40px rgba(255, 255, 255, 0.06);
+}
+
+.cert-slide.is-side:hover .cert-frame {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.cert-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.09), transparent 38%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cert-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  background: rgba(12, 12, 12, 0.85);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cert-frame-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  color: var(--accent);
+  background: linear-gradient(145deg, rgba(94, 94, 94, 0.3), rgba(10, 10, 10, 0.85));
+}
+
+.cert-zoom-hint {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(12, 12, 12, 0.65);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.cert-slide.is-active:hover .cert-zoom-hint,
+.cert-slide.is-active:focus-visible .cert-zoom-hint {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Tombol navigasi kiri & kanan */
+.cert-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(18, 18, 18, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 12px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cert-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.cert-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.cert-stage .cert-nav-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 120;
+  transform: translateY(-50%);
+}
+
+.cert-stage .cert-nav-btn:hover {
+  transform: translateY(-50%) scale(1.06);
+}
+
+.cert-stage .cert-nav-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.cert-nav-prev {
+  left: 12px;
+}
+
+.cert-nav-next {
+  right: 12px;
+}
+
+/* Pagination dots & counter bar */
+.cert-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: -0.35rem;
+}
+
+.cert-controls .cert-nav-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.cert-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cert-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.24);
+  cursor: pointer;
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+}
+
+.cert-dot:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.cert-dot.is-active {
+  width: 24px;
+  background: #fff;
+}
+
+/* Panel informasi dinamis untuk sertifikat aktif */
+.cert-info {
+  width: min(680px, 100%);
+  border-radius: 24px;
+  padding: 1.5rem 1.75rem;
+  text-align: center;
+}
+
+.cert-info-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 158px;
+  justify-content: center;
+  animation: certInfoFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes certInfoFade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cert-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cert-title {
+  font-family: Sora, system-ui, sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  max-width: 42ch;
+}
+
+.cert-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.15rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.cert-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.cert-meta-item svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.cert-desc {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  max-width: 58ch;
+  margin-top: 0.1rem;
+}
+
+.cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+}
+
+/* Modal preview sertifikat */
+.cert-modal .cert-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cert-modal .cert-modal-head .close {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.05);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cert-modal .cert-modal-head .close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.cert-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cert-modal-body h3 {
+  font-size: 1.2rem;
+}
+
+.cert-modal-body p {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Tablet: 3 sertifikat terlihat */
+@media (max-width: 1023px) {
+  .cert-carousel {
+    --cert-w: clamp(300px, 48vw, 390px);
+  }
+
+  .cert-viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+
+  .cert-nav-prev {
+    left: 6px;
+  }
+
+  .cert-nav-next {
+    right: 6px;
+  }
+}
+
+/* Mobile: 1 sertifikat utama + sisi mengintip, tombol navigasi di bawah gambar */
+@media (max-width: 767px) {
+  .cert-carousel {
+    --cert-w: min(82vw, 340px);
+    gap: 1.15rem;
+  }
+
+  .cert-stage {
+    padding: 0.75rem 0 1rem;
+  }
+
+  .cert-viewport {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  }
+
+  .cert-stage .cert-nav-btn {
+    display: none;
+  }
+
+  .cert-controls .cert-nav-btn {
+    display: inline-flex;
+  }
+
+  .cert-controls {
+    justify-content: space-between;
+    max-width: 360px;
+    margin-top: -0.25rem;
+  }
+
+  .cert-frame {
+    padding: 7px;
+    border-radius: 16px;
+  }
+
+  .cert-img {
+    border-radius: 10px;
+  }
+
+  .cert-info {
+    padding: 1.2rem 1.15rem;
+    border-radius: 20px;
+  }
+
+  .cert-info-inner {
+    min-height: 152px;
+  }
+
+  .cert-dots {
+    gap: 0.34rem;
+  }
+
+  .cert-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .cert-dot.is-active {
+    width: 18px;
+  }
+
+  .cert-nav-btn {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-slide,
+  .cert-info-inner,
+  .cert-dot,
+  .cert-nav-btn {
+    transition: none !important;
+    animation: none !important;
+  }
+}
